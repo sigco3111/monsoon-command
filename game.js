@@ -96,6 +96,10 @@ function waveComp(w) {
 // ---------- 스프라이트 ----------
 const shipImg = new Image();
 shipImg.src = 'airship.png';
+// pixelfx lightning-strike 스프라이트 시트 (240x264 x 91프레임, 33ms, 11열)
+const fxImg = new Image();
+fxImg.src = 'fx-strike.png';
+const FX = { cols: 11, fw: 240, fh: 264, frames: 91, fps: 33 };
 // 8방향 행: S, SE, E, NE, N, NW, W, SW / 2프레임
 function spriteRow(vx, vz, camYaw) {
   const ang = Math.atan2(vx, -vz) - camYaw; // 0 = 카메라 쪽으로 접근
@@ -105,19 +109,19 @@ function spriteRow(vx, vz, camYaw) {
 }
 
 // ---------- 번개(임시 드로잉, M4에서 pixelfx로 교체) ----------
-function spawnBolt(from, to) {
-  const pts = [from];
-  const segs = 12;
-  for (let i = 1; i < segs; i++) {
-    const t = i / segs;
-    pts.push({
-      x: from.x + (to.x - from.x) * t + (Math.random() - 0.5) * 46,
-      y: from.y + (to.y - from.y) * t + (Math.random() - 0.5) * 20,
-    });
-  }
-  pts.push(to);
-  S.bolts.push({ pts, life: 0.35, max: 0.35, hit: to });
+function spawnBolt(from, to, size) {
+  // pixelfx 직격 이펙트: 목표 지점 중심으로 스프라이트 시트 재생
+  S.bolts.push({ x: to.x, y: to.y, size: size || 200, life: (FX.frames * FX.fps) / 1000, max: (FX.frames * FX.fps) / 1000 });
 }
+
+// ---------- 뷰 탭 (엔진 검사 패스) ----------
+document.querySelectorAll('.vtab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.vtab').forEach((t) => t.classList.remove('on'));
+    tab.classList.add('on');
+    sky.pass = Number(tab.dataset.pass) || 0;
+  });
+});
 
 // ---------- 입력 ----------
 let marked = null;
@@ -140,7 +144,8 @@ ui.fire.addEventListener('click', () => {
   S.vapor -= 120;
   const from = { x: innerWidth * 0.62, y: innerHeight * 0.30 };
   const to = { x: marked.scr.x, y: marked.scr.y };
-  spawnBolt(from, to);
+  const boltSize = Math.max(140, 96 * (marked.type.scale || 1) * (marked.depthScale || 1) * 2.6);
+  spawnBolt(from, to, boltSize);
   marked.hp -= 800;
   if (marked.hp <= 0 && !marked.dead) kill(marked);
   marked = null;
@@ -289,18 +294,13 @@ function draw() {
     }
   }
 
-  // 번개
+  // 번개 (pixelfx 스프라이트)
   for (const b of S.bolts) {
-    const a = b.life / b.max;
-    g.save();
-    g.globalAlpha = a;
-    g.strokeStyle = '#ffeaa0'; g.lineWidth = 10; g.globalAlpha = a * 0.35;
-    g.beginPath(); b.pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke();
-    g.globalAlpha = a; g.strokeStyle = '#fff'; g.lineWidth = 3.5;
-    g.beginPath(); b.pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke();
-    g.fillStyle = '#fff8';
-    g.beginPath(); g.arc(b.hit.x, b.hit.y, 26 * (1 - a) + 8, 0, 7); g.fill();
-    g.restore();
+    const fi = Math.min(FX.frames - 1, Math.floor(((b.max - b.life) * 1000) / FX.fps));
+    if (!fxImg.complete || !fxImg.naturalWidth) continue;
+    const col = fi % FX.cols, row = Math.floor(fi / FX.cols);
+    const w = b.size, h = b.size * (FX.fh / FX.fw);
+    g.drawImage(fxImg, col * FX.fw, row * FX.fh, FX.fw, FX.fh, b.x - w / 2, b.y - h * 0.88, w, h);
   }
 
   // 플로팅 텍스트
