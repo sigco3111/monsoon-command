@@ -61,7 +61,7 @@ const S = {
   betweenWaves: 2.5, waveActive: false, t: 0,
 };
 
-const ISLAND = [0, -1.4, 4.5];
+const ISLAND = [0, -2.0, 2.5];
 const LANES = [
   { from: [-13, 3.2, 3.5], ctrl: [-6, 4.2, 4.5], name: 'L' },
   { from: [13, 3.0, 3.5], ctrl: [6, 4.0, 4.5], name: 'R' },
@@ -205,9 +205,14 @@ function gameOver(win) {
 function drawIsland(cam) {
   const p = project(cam, ISLAND);
   if (!p) return;
-  const s = (14 / p.z) * 2.4;
+  const s = (14 / p.z) * 3.0;
   g.save();
   g.translate(p.x, p.y);
+  const glow = g.createRadialGradient(0, 0, 2, 0, 0, 34 * s);
+  glow.addColorStop(0, 'rgba(122,217,255,0.30)');
+  glow.addColorStop(1, 'rgba(122,217,255,0)');
+  g.fillStyle = glow;
+  g.beginPath(); g.arc(0, 0, 34 * s, 0, 7); g.fill();
   g.scale(s, s);
   g.fillStyle = '#1a2230'; g.strokeStyle = '#7ad9ff'; g.lineWidth = 0.35;
   g.beginPath(); g.moveTo(-7, 0); g.lineTo(7, 0); g.lineTo(4.5, 6); g.lineTo(-4.5, 6); g.closePath(); g.fill(); g.stroke();
