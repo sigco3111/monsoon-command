@@ -47,7 +47,7 @@ function project(cam, p) {
   if (z < 0.1) return null;
   let r = [f[2], 0, -f[0]];
   const rl = Math.hypot(r[0], r[2]) || 1; r = [r[0] / rl, 0, r[2] / rl];
-  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  const u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];
   const x = d[0] * r[0] + d[1] * r[1] + d[2] * r[2];
   const y = d[0] * u[0] + d[1] * u[1] + d[2] * u[2];
   const fl = (innerHeight / 2) / Math.tan((cam.fov * rad) / 2);
@@ -319,7 +319,7 @@ function loop(ms) {
   update(dt);
   const cam = draw();
   if (renderer) {
-    try { renderer.draw(sky, cam, t); } catch (e) { /* 프레임 드롭 허용 */ }
+    try { renderer.draw(sky, cam, t); } catch (e) { window.__err = String(e && e.stack || e); }
   }
   requestAnimationFrame(loop);
 }
@@ -328,7 +328,8 @@ ui.startBtn.addEventListener('click', async () => {
   ui.start.classList.add('hidden');
   if (!ready) {
     ready = true;
-    renderer = await createCloudRenderer(skyCanvas);
+    try { renderer = await createCloudRenderer(skyCanvas); }
+    catch (e) { window.__err = String(e && e.stack || e); }
   }
   S.playing = true; S.wave = 1; S.vapor = 120; S.hearts = 3; S.enemies = []; S.bolts = [];
   startWave();
