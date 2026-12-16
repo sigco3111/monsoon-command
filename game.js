@@ -61,7 +61,7 @@ const S = {
   betweenWaves: 2.5, waveActive: false, t: 0,
 };
 
-const ISLAND = [0, 0.4, 2.2];
+const ISLAND = [0, -1.4, 4.5];
 const LANES = [
   { from: [-13, 3.2, 3.5], ctrl: [-6, 4.2, 4.5], name: 'L' },
   { from: [13, 3.0, 3.5], ctrl: [6, 4.0, 4.5], name: 'R' },
@@ -101,7 +101,7 @@ function spriteRow(vx, vz, camYaw) {
   const ang = Math.atan2(vx, -vz) - camYaw; // 0 = 카메라 쪽으로 접근
   let idx = Math.round(ang / (Math.PI / 4)) % 8;
   if (idx < 0) idx += 8;
-  return idx;
+  return (8 - idx) % 8; // 시트 회전 방향 보정
 }
 
 // ---------- 번개(임시 드로잉, M4에서 pixelfx로 교체) ----------
@@ -205,7 +205,7 @@ function gameOver(win) {
 function drawIsland(cam) {
   const p = project(cam, ISLAND);
   if (!p) return;
-  const s = (14 / p.z);
+  const s = (14 / p.z) * 2.4;
   g.save();
   g.translate(p.x, p.y);
   g.scale(s, s);
