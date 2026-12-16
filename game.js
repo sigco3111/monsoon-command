@@ -121,6 +121,7 @@ function spawnBolt(from, to) {
 
 // ---------- 입력 ----------
 let marked = null;
+window.__MS = { S, getMarked: () => marked }; // debug/test handle
 gCanvas.addEventListener('pointerdown', (ev) => {
   if (!S.playing) return;
   const mx = ev.clientX, my = ev.clientY;
