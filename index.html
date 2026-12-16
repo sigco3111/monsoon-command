@@ -126,9 +126,28 @@
   · 비행선 2·3번을 고르면 픽셀 톤에 맞춰 UI 3번 조합을 권합니다. 1번을 고르면 UI 1번 조합이 자연스럽습니다.
 </div>
 
+<div style="text-align:center; margin:24px 0;">
+  <button id="shareBtn" style="background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:14px 28px;font-size:16px;font-weight:700;cursor:pointer;">선택 링크 복사</button>
+  <p id="shareMsg" style="color:#7dffc8;font-size:13px;margin-top:8px;"></p>
+  <p style="color:#9db4c8;font-size:13px;margin-top:4px;">선택을 마친 뒤 이 버튼을 누르고, 복사된 링크를 대화에 붙여넣어 주세요.</p>
+</div>
 <script>
   const key = 'monsoon-asset-picks';
   const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  // URL 해시에서 선택 복원 (공유 링크로 열었을 때)
+  if (location.hash.length > 1) {
+    const q = new URLSearchParams(location.hash.slice(1));
+    for (const k of ['ship', 'ui', 'fx']) {
+      if (q.get(k)) saved[k] = q.get(k).split(',');
+    }
+  }
+  function syncHash() {
+    const q = new URLSearchParams();
+    for (const k of ['ship', 'ui', 'fx']) {
+      if ((saved[k] || []).length) q.set(k, saved[k].join(','));
+    }
+    history.replaceState(null, '', '#' + q.toString());
+  }
   document.querySelectorAll('.card').forEach(c => {
     const k = c.dataset.k, v = c.dataset.v;
     if ((saved[k] || []).includes(v)) c.classList.add('sel');
@@ -142,7 +161,19 @@
       });
       c.classList.toggle('sel', saved[k].includes(v));
       localStorage.setItem(key, JSON.stringify(saved));
+      syncHash();
     });
+  });
+  syncHash();
+  document.getElementById('shareBtn').addEventListener('click', async () => {
+    const url = location.href;
+    const msg = document.getElementById('shareMsg');
+    try {
+      await navigator.clipboard.writeText(url);
+      msg.textContent = '복사됨! 대화에 붙여넣어 주세요: ' + url;
+    } catch (e) {
+      msg.textContent = '주소창의 링크를 그대로 복사해서 보내주세요: ' + url;
+    }
   });
 </script>
 </body>
