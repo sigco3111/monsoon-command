@@ -128,7 +128,7 @@ gCanvas.addEventListener('pointerdown', (ev) => {
   let best = null, bd = 1e9;
   for (const e of S.enemies) {
     if (!e.scr) continue;
-    const r = 46 * e.scr.scale * e.depthScale;
+    const r = Math.max(28, 48 * (e.type.scale || 1) * e.depthScale);
     const d = Math.hypot(mx - e.scr.x, my - e.scr.y);
     if (d < r && d < bd) { bd = d; best = e; }
   }
