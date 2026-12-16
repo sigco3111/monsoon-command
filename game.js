@@ -144,7 +144,7 @@ ui.fire.addEventListener('click', () => {
   S.vapor -= 120;
   const from = { x: innerWidth * 0.62, y: innerHeight * 0.30 };
   const to = { x: marked.scr.x, y: marked.scr.y };
-  const boltSize = Math.max(140, 96 * (marked.type.scale || 1) * (marked.depthScale || 1) * 2.6);
+  const boltSize = Math.max(240, 96 * (marked.type.scale || 1) * (marked.depthScale || 1) * 3.6);
   spawnBolt(from, to, boltSize);
   marked.hp -= 800;
   if (marked.hp <= 0 && !marked.dead) kill(marked);
