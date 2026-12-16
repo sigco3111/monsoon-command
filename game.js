@@ -61,7 +61,7 @@ const S = {
   betweenWaves: 2.5, waveActive: false, t: 0,
 };
 
-const ISLAND = [0, -2.0, 2.5];
+const ISLAND = [0, -1.2, 2.5];
 const LANES = [
   { from: [-13, 3.2, 3.5], ctrl: [-6, 4.2, 4.5], name: 'L' },
   { from: [13, 3.0, 3.5], ctrl: [6, 4.0, 4.5], name: 'R' },
