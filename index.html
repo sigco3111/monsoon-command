@@ -2,179 +2,86 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>몬순 사령부 — 에셋 후보 선택</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>몬순 사령부</title>
 <style>
-  :root { --bg:#0b101c; --card:#141c2c; --line:#26334a; --cyan:#7ad9ff; --amber:#ffd27a; --red:#ff6b70; --txt:#e8f1f8; --dim:#9db4c8; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:var(--bg); color:var(--txt); font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif; padding:16px; max-width:860px; margin:0 auto; }
-  h1 { font-size:24px; margin:8px 0 4px; }
-  .sub { color:var(--dim); font-size:14px; margin-bottom:20px; line-height:1.5; }
-  h2 { font-size:18px; margin:28px 0 6px; padding-top:16px; border-top:1px solid var(--line); }
-  .cat-note { color:var(--dim); font-size:13px; margin-bottom:12px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
-  .card { background:var(--card); border:2px solid var(--line); border-radius:12px; padding:12px; cursor:pointer; transition:border-color .15s; }
-  .card.sel { border-color:var(--cyan); }
-  .card .imgbox { background:#060a12; border-radius:8px; min-height:120px; display:flex; align-items:center; justify-content:center; overflow:hidden; margin-bottom:10px; }
-  .card img { max-width:100%; max-height:180px; image-rendering:auto; }
-  .card img.px { image-rendering:pixelated; }
-  .card h3 { font-size:15px; margin-bottom:4px; }
-  .card .meta { font-size:12px; color:var(--dim); line-height:1.5; }
-  .badge { display:inline-block; font-size:11px; padding:2px 8px; border-radius:99px; margin-right:4px; margin-bottom:4px; }
-  .b-rec { background:#0e3a2c; color:#7dffc8; }
-  .b-lic { background:#22303f; color:var(--cyan); }
-  .b-warn { background:#3a1620; color:var(--red); }
-  .footer { margin-top:32px; padding:16px; background:var(--card); border-radius:12px; font-size:14px; line-height:1.7; color:var(--dim); }
-  .footer b { color:var(--txt); }
+  :root { --cyan:#7ad9ff; --amber:#ffd27a; --red:#ff6b70; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; background:#0b101c; }
+  body { font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif; color:#e8f1f8; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #game { touch-action:none; }
+  .hud { position:absolute; z-index:10; }
+  .panel {
+    background-image:url(ui-blue-panel.png);
+    background-size:100% 100%;
+    padding:10px 16px;
+    filter:brightness(.62) saturate(1.1);
+  }
+  .panel > * { filter:brightness(1.65); }
+  #topbar { top:calc(8px + env(safe-area-inset-top)); left:8px; right:8px; display:flex; align-items:center; gap:14px; font-weight:700; font-size:17px; }
+  #topbar .wave { font-size:18px; letter-spacing:.5px; }
+  #topbar .vapor { color:var(--cyan); display:flex; align-items:center; gap:6px; }
+  #topbar .hearts { margin-left:auto; letter-spacing:2px; font-size:16px; color:var(--red); }
+  #msg { top:22%; left:50%; transform:translateX(-50%); font-size:26px; font-weight:800; color:#fff; text-shadow:0 2px 12px #000; display:none; }
+  #bottom { left:0; right:0; bottom:calc(10px + env(safe-area-inset-bottom)); display:flex; gap:8px; justify-content:center; align-items:flex-end; padding:0 8px; }
+  .card {
+    width:76px; text-align:center; font-size:12px; font-weight:600;
+    background-image:url(ui-blue-panel.png); background-size:100% 100%;
+    filter:brightness(.5) saturate(.9); padding:8px 4px 10px; border-radius:2px;
+    color:#cfe3f2;
+  }
+  .card.on { filter:brightness(.8) saturate(1.3); color:#fff; outline:2px solid var(--amber); }
+  .card .ic { font-size:22px; line-height:1.2; }
+  .card .cost { color:var(--cyan); font-weight:700; margin-top:2px; }
+  #fireBtn {
+    width:96px; height:96px; border:0; border-radius:50%;
+    background-image:url(ui-blue-btn.png); background-size:100% 100%;
+    background-color:transparent; color:#201503; font-weight:800; font-size:15px;
+    filter:hue-rotate(-35deg) saturate(1.6) brightness(1.1);
+    text-shadow:0 1px 0 #fff8;
+  }
+  #fireBtn:active { transform:scale(.94); }
+  #viewTabs { position:absolute; z-index:10; bottom:calc(122px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:6px; }
+  .vtab { font-size:12px; font-weight:700; padding:6px 12px; border-radius:99px; background:#0e1626cc; color:#9db4c8; border:1px solid #26334a; }
+  .vtab.on { background:#1d4ed8; color:#fff; border-color:#7ad9ff; }
+  #start { position:absolute; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:#060a12cc; }
+  #start h1 { font-size:34px; text-shadow:0 2px 18px #2a6; letter-spacing:2px; }
+  #start p { color:#9db4c8; font-size:14px; line-height:1.7; text-align:center; padding:0 32px; }
+  #startBtn { padding:14px 42px; font-size:19px; font-weight:800; border:0; border-radius:12px;
+    background-image:url(ui-blue-btn.png); background-size:100% 100%; background-color:transparent; color:#08131f; }
+  .hidden { display:none !important; }
 </style>
 </head>
 <body>
-<h1>몬순 사령부 — 에셋 후보</h1>
-<p class="sub">항목마다 마음에 드는 후보를 눌러 표시해 두고(기기에만 저장됨), <b>카테고리별로 번호를 알려주세요.</b> 예: "비행선 2번, UI 1번, 이펙트 1번". 복수 선택이 필요한 곳은 표기했습니다.</p>
+<canvas id="sky"></canvas>
+<canvas id="game"></canvas>
 
-<h2>1. 적 비행선</h2>
-<p class="cat-note">하나 선택. 폭풍 구름 배경 위에서 보이는 적의 모습입니다.</p>
-<div class="grid">
-  <div class="card" data-k="ship" data-v="1">
-    <div class="imgbox"><img src="silhouette.jpg" alt="역광 실루엣"></div>
-    <h3>1. 역광 실루엣</h3>
-    <div class="meta"><span class="badge b-rec">목업과 동일</span><span class="badge b-lic">자체 제작</span><br>
-    목업에서 본 그대로. 폭풍 구름의 유화적 질감과 가장 잘 어울리고 은폐/스캔 콘셉트(보이면 실루엣, 안 보이면 오차 원)와 궁합이 좋음. 스프라이트 아닌 코드 드로잉.</div>
-  </div>
-  <div class="card" data-k="ship" data-v="2">
-    <div class="imgbox"><img class="px" src="https://pixor.art/library/files/airship/airship-8-sides.gif" alt="Pixor 비행선"></div>
-    <h3>2. Pixor 8방향 애니 비행선</h3>
-    <div class="meta"><span class="badge b-lic">CC0 · pixor.art</span><br>
-    8방향 × 프로펠러 애니메이션 스프라이트(96px). 방향 전환이 살아있어 레인 비행에 좋음. 픽셀풍이라 엔진 구름 위엔 별도 스타일층이 됨.</div>
-  </div>
-  <div class="card" data-k="ship" data-v="3">
-    <div class="imgbox"><img class="px" src="https://opengameart.org/sites/default/files/sprites_28.png" alt="RedBaron 제펠린"></div>
-    <h3>3. RedBaron 탑다운 제펠린</h3>
-    <div class="meta"><span class="badge b-lic">CC0 · OpenGameArt</span><br>
-    시트 우측의 군함색 제펠린 2종 사용. 정면 위에서 보는 구도. 픽셀 밀도가 높고 군용기 느낌이 강함.</div>
-  </div>
-  <div class="card" data-k="ship" data-v="4">
-    <div class="imgbox"><img src="https://opengameart.org/sites/default/files/airship_2.png" alt="사이드뷰 비행선"></div>
-    <h3>4. 사이드뷰 카툰 비행선</h3>
-    <div class="meta"><span class="badge b-lic">CC0 · OpenGameArt</span><span class="badge b-warn">카툰풍</span><br>
-    옆모습 벡터풍. 밝고 캐주얼한데 폭풍 분위기와는 온도차가 있음.</div>
-  </div>
+<div class="hud panel" id="topbar">
+  <span class="wave" id="waveTxt">WAVE 1/30</span>
+  <span class="vapor" id="vaporTxt">◆ 120</span>
+  <span class="hearts" id="heartTxt">♥♥♥</span>
+</div>
+<div class="hud" id="msg"></div>
+
+<div class="hud" id="viewTabs">
+  <span class="vtab on">맨눈 합성</span><span class="vtab">복셀 스캔(곧)</span><span class="vtab">그림자 조준(곧)</span>
 </div>
 
-<h2>2. UI 키트</h2>
-<p class="cat-note">하나 선택. HUD 패널·버튼·카드의 골격입니다. 기상 관측 콘솔 톤(시안 계기)에 맞춰 색 보정합니다.</p>
-<div class="grid">
-  <div class="card" data-k="ui" data-v="1">
-    <div class="imgbox"><img src="https://github.com/sigco3111/assets-ui-icons/releases/download/v3.0/ui-pack.png" alt="Kenney UI Pack"></div>
-    <h3>1. Kenney UI Pack</h3>
-    <div class="meta"><span class="badge b-rec">권장</span><span class="badge b-lic">CC0 · 우리 저장소</span><br>
-    깔끔한 플랫 패널/버튼. 계기판 톤으로 어둡게 재착색하기 가장 좋은 베이스.</div>
-  </div>
-  <div class="card" data-k="ui" data-v="2">
-    <div class="imgbox"><img src="https://raw.githubusercontent.com/sigco3111/assets-2d-pixel/main/previews/fantasy-ui-borders.png" alt="Fantasy UI Borders"></div>
-    <h3>2. Kenney Fantasy UI Borders</h3>
-    <div class="meta"><span class="badge b-lic">CC0 · 우리 저장소</span><br>
-    다크 판타지 금테 프레임. 운명의 파편에서 합격받은 팩이지만 이 게임의 계기 콘셉트와는 결이 다름.</div>
-  </div>
-  <div class="card" data-k="ui" data-v="3">
-    <div class="imgbox"><img class="px" src="https://raw.githubusercontent.com/sigco3111/assets-ui-icons/main/previews/pixeluipack.png" alt="Pixel UI Pack"></div>
-    <h3>3. Kenney Pixel UI Pack</h3>
-    <div class="meta"><span class="badge b-lic">CC0 · 우리 저장소</span><br>
-    픽셀 스타일 버튼/컨트롤. 비행선을 픽셀 스프라이트(2·3번)로 가면 세트로 어울림.</div>
-  </div>
-  <div class="card" data-k="ui" data-v="4">
-    <div class="imgbox"><img class="px" src="https://github.com/sigco3111/assets-2d-pixel/releases/download/v4.0/sci-fi-rts.png" alt="Sci-fi RTS"></div>
-    <h3>4. Kenney Sci-fi RTS</h3>
-    <div class="meta"><span class="badge b-lic">CC0 · 우리 저장소</span><br>
-    SF 전략 HUD 요소. 레이더/스캔 화면의 계기 요소로 부분 채용 가능.</div>
-  </div>
+<div class="hud" id="bottom">
+  <div class="card on" id="cardBolt"><div class="ic">⚡</div>번개 구름<div class="cost">120</div></div>
+  <div class="card"><div class="ic">🌀</div>소용돌이<div class="cost">100</div></div>
+  <div class="card"><div class="ic">↑</div>상승기류<div class="cost">50</div></div>
+  <div class="card"><div class="ic">⇉</div>전단벽<div class="cost">80</div></div>
+  <button id="fireBtn">번개 발사</button>
 </div>
 
-<h2>3. 번개·날씨 이펙트</h2>
-<p class="cat-note">복수 선택 가능(1순위를 알려주세요). 실제 게임에서 움직이는 모습 그대로입니다.</p>
-<div class="grid">
-  <div class="card" data-k="fx" data-v="1">
-    <div class="imgbox"><img class="px" src="fx-strike.gif" alt="라이트닝 스트라이크"></div>
-    <h3>1. pixelfx — 번개 직격</h3>
-    <div class="meta"><span class="badge b-rec">권장</span><span class="badge b-lic">MIT · 우리 pixelfx-ko</span><br>
-    충전 → 직격 → 스파크 잔광까지 한 사이클. 코드 기반이라 매번 다른 결의 번개가 떨어짐. 번개 구름의 메인 공격 연출.</div>
-  </div>
-  <div class="card" data-k="fx" data-v="2">
-    <div class="imgbox"><img class="px" src="fx-stormcloud.gif" alt="스톰 클라우드"></div>
-    <h3>2. pixelfx — 폭풍 구름+비</h3>
-    <div class="meta"><span class="badge b-lic">MIT · 우리 pixelfx-ko</span><br>
-    비를 뿌리는 폭풍 구름 루프. 시설 아이들 상태나 웨이브 연출용.</div>
-  </div>
-  <div class="card" data-k="fx" data-v="3">
-    <div class="imgbox"><img class="px" src="fx-chain.gif" alt="체인 라이트닝"></div>
-    <h3>3. pixelfx — 연쇄 번개</h3>
-    <div class="meta"><span class="badge b-lic">MIT · 우리 pixelfx-ko</span><br>
-    여러 대상을 타고 넘기는 번개. 업그레이드/콤보 연출 후보.</div>
-  </div>
-  <div class="card" data-k="fx" data-v="4">
-    <div class="imgbox"><img class="px" src="https://raw.githubusercontent.com/sigco3111/assets-2d-pixel/main/lightning-cloud/preview.png" alt="LPC 번개 스프라이트"></div>
-    <h3>4. LPC 번개 구름 스프라이트</h3>
-    <div class="meta"><span class="badge b-lic">CC-BY 3.0 · 카탈로그</span><span class="badge b-warn">카툰풍</span><br>
-    정지 스프라이트 시트. 카툰 톤이라 이 게임의 유화적 구름과는 미스매치(참고용).</div>
-  </div>
+<div id="start">
+  <h1>몬순 사령부</h1>
+  <p>폭풍 속 하늘섬을 지키는 투시 디펜스.<br>적 비행선을 눌러 마킹하고, 번개로 격추하세요.<br>(프로토타입 M3 — 스캔 시야는 M4에서 추가)</p>
+  <button id="startBtn">작전 개시</button>
 </div>
 
-<div class="footer">
-  <b>안내</b><br>
-  · 모든 후보는 무료 라이선스(CC0/MIT/CC-BY)만 모았습니다. CC-BY는 제작자 표기가 필요합니다.<br>
-  · 표시는 이 기기에만 저장되고, 선택 내용은 대화에서 알려주시면 반영됩니다.<br>
-  · 비행선 2·3번을 고르면 픽셀 톤에 맞춰 UI 3번 조합을 권합니다. 1번을 고르면 UI 1번 조합이 자연스럽습니다.
-</div>
-
-<div style="text-align:center; margin:24px 0;">
-  <button id="shareBtn" style="background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:14px 28px;font-size:16px;font-weight:700;cursor:pointer;">선택 링크 복사</button>
-  <p id="shareMsg" style="color:#7dffc8;font-size:13px;margin-top:8px;"></p>
-  <p style="color:#9db4c8;font-size:13px;margin-top:4px;">선택을 마친 뒤 이 버튼을 누르고, 복사된 링크를 대화에 붙여넣어 주세요.</p>
-</div>
-<script>
-  const key = 'monsoon-asset-picks';
-  const saved = JSON.parse(localStorage.getItem(key) || '{}');
-  // URL 해시에서 선택 복원 (공유 링크로 열었을 때)
-  if (location.hash.length > 1) {
-    const q = new URLSearchParams(location.hash.slice(1));
-    for (const k of ['ship', 'ui', 'fx']) {
-      if (q.get(k)) saved[k] = q.get(k).split(',');
-    }
-  }
-  function syncHash() {
-    const q = new URLSearchParams();
-    for (const k of ['ship', 'ui', 'fx']) {
-      if ((saved[k] || []).length) q.set(k, saved[k].join(','));
-    }
-    history.replaceState(null, '', '#' + q.toString());
-  }
-  document.querySelectorAll('.card').forEach(c => {
-    const k = c.dataset.k, v = c.dataset.v;
-    if ((saved[k] || []).includes(v)) c.classList.add('sel');
-    c.addEventListener('click', () => {
-      saved[k] = saved[k] || [];
-      const i = saved[k].indexOf(v);
-      if (k === 'fx') { i >= 0 ? saved[k].splice(i, 1) : saved[k].push(v); }
-      else { saved[k] = i >= 0 ? [] : [v]; }
-      document.querySelectorAll(`.card[data-k="${k}"]`).forEach(o => {
-        if (k !== 'fx') o.classList.remove('sel');
-      });
-      c.classList.toggle('sel', saved[k].includes(v));
-      localStorage.setItem(key, JSON.stringify(saved));
-      syncHash();
-    });
-  });
-  syncHash();
-  document.getElementById('shareBtn').addEventListener('click', async () => {
-    const url = location.href;
-    const msg = document.getElementById('shareMsg');
-    try {
-      await navigator.clipboard.writeText(url);
-      msg.textContent = '복사됨! 대화에 붙여넣어 주세요: ' + url;
-    } catch (e) {
-      msg.textContent = '주소창의 링크를 그대로 복사해서 보내주세요: ' + url;
-    }
-  });
-</script>
+<script type="module" src="game.js"></script>
 </body>
 </html>
