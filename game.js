@@ -25,13 +25,15 @@ function camera(t) {
   return orbit(FOCUS, DIST, yaw, PITCH + Math.sin(t * 0.033) * 0.01, FOV);
 }
 
+// 스캔 모드(검사 패스)에서는 구름 캔버스 해상도를 낮춰 GPU 부하를 줄인다
+let skyPixelCap = 1_100_000;
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const w = innerWidth, h = innerHeight;
-  // 구름 캔버스: 픽셀 상한(~1.1M)
+  // 구름 캔버스: 픽셀 상한
   let sw = Math.round(w * dpr), sh = Math.round(h * dpr);
   const px = sw * sh;
-  if (px > 1_100_000) { const k = Math.sqrt(1_100_000 / px); sw = Math.round(sw * k); sh = Math.round(sh * k); }
+  if (px > skyPixelCap) { const k = Math.sqrt(skyPixelCap / px); sw = Math.round(sw * k); sh = Math.round(sh * k); }
   skyCanvas.width = sw; skyCanvas.height = sh;
   gCanvas.width = Math.round(w * dpr); gCanvas.height = Math.round(h * dpr);
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -120,6 +122,9 @@ document.querySelectorAll('.vtab').forEach((tab) => {
     document.querySelectorAll('.vtab').forEach((t) => t.classList.remove('on'));
     tab.classList.add('on');
     sky.pass = Number(tab.dataset.pass) || 0;
+    // 스캔 모드 경량화: 진단 패스는 누적 없이 매 프레임 전체를 다시 그려 무겁다
+    const cap = sky.pass ? 420_000 : 1_100_000;
+    if (cap !== skyPixelCap) { skyPixelCap = cap; resize(); }
   });
 });
 
