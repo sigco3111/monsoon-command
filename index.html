@@ -42,7 +42,7 @@
     text-shadow:0 1px 0 #fff8;
   }
   #fireBtn:active { transform:scale(.94); }
-  #viewTabs { position:absolute; z-index:10; bottom:calc(122px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:6px; }
+  #viewTabs { position:absolute; z-index:10; top:calc(64px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; gap:6px; }
   .vtab { font-size:12px; font-weight:700; padding:6px 12px; border-radius:99px; background:#0e1626cc; color:#9db4c8; border:1px solid #26334a; }
   .vtab.on { background:#1d4ed8; color:#fff; border-color:#7ad9ff; }
   #start { position:absolute; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:#060a12cc; }
@@ -82,6 +82,6 @@
   <button id="startBtn">작전 개시</button>
 </div>
 
-<script type="module" src="game.js?v=8"></script>
+<script type="module" src="game.js?v=9"></script>
 </body>
 </html>
